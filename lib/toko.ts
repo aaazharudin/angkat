@@ -1,3 +1,4 @@
+import { bahasa, desimal, kata } from './bahasa';
 import { useSyncExternalStore } from 'react';
 import { TARGET, UNIT, type Gerakan, type Satuan } from './data';
 import { toast } from './ui';
@@ -58,7 +59,7 @@ function simpan(baru: Data) {
   } catch {
     if (!diingatkan) {
       diingatkan = true;
-      toast('Browser ini tidak bisa menyimpan data. Catatanmu hilang saat halaman ditutup.');
+      toast(kata('Browser ini tidak bisa menyimpan data. Catatanmu hilang saat halaman ditutup.'));
     }
   }
   pendengar.forEach(f => f());
@@ -107,14 +108,18 @@ export const rapikan = (v: string, desimal: boolean) => {
 };
 const kgRapi = (v: unknown) => (angka(v) > 0 ? String(angka(v)).replace('.', ',') : '');
 export const fmt = (z: SetLatihan, u: Satuan) =>
-  (angka(z.kg) ? z.kg + ' kg × ' : '') + z.n + ' ' + (u === 'rep' ? 'rep' : UNIT[u]);
+  (angka(z.kg) ? desimal(z.kg) + ' kg × ' : '') + z.n + ' ' + kata(u === 'rep' ? 'rep' : UNIT[u]);
 export const terakhir = (d: Data, e: Gerakan) => {
   for (const h of d.hist)
     for (const y of h.items) if (y.id === e.id && y.sets.length) return fmt(y.sets.at(-1)!, e.u);
   return '';
 };
 export const tgl = (t: number) =>
-  new Date(t).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+  new Date(t).toLocaleDateString(bahasa() === 'en' ? 'en-GB' : 'id-ID', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
 export const senin = (mundur = 0) => {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
@@ -203,7 +208,7 @@ export function selesaikanSet(k: number) {
 }
 /** Ganti gerakan yang sedang berjalan. Set yang sudah selesai tetap tersimpan. */
 export function gantiGerakan(e: Gerakan, satuanLama: Satuan) {
-  ubahBisaUrung('Diganti ke ' + e.name, d => {
+  ubahBisaUrung(kata('Diganti ke {nama}', { nama: e.name }), d => {
     const s = d.ses!,
       x = s.items[s.i],
       beres = x.sets.filter(z => z.ok),

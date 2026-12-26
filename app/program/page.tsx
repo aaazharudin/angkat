@@ -1,3 +1,4 @@
+import T from '@/components/T';
 import type { Metadata } from 'next';
 import Paket from '@/components/Paket';
 import DaftarProgram from '@/components/DaftarProgram';
@@ -12,7 +13,9 @@ export default function Halaman() {
     <>
       <DaftarProgram />
       <section>
-        <h2 className="sh">Bingung mulai dari mana? Ikuti ini</h2>
+        <h2 className="sh">
+          <T k="Bingung mulai dari mana? Ikuti ini" />
+        </h2>
         <Paket daftar={paketSiap} />
       </section>
     </>

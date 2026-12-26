@@ -1,3 +1,4 @@
+import { kata } from './bahasa';
 import { useSyncExternalStore, type ReactNode } from 'react';
 
 /* Pesan singkat dan dialog yang bisa dipanggil dari mana saja. Ditampilkan oleh components/Lapisan. */
@@ -30,6 +31,6 @@ export function toast(teks: string, urung?: () => void) {
   jam = setTimeout(tutupToast, 5000);
 }
 export const tutupToast = () => set({ toast: null });
-export const tanya = (judul: string, isi: ReactNode, tombol: Tombol[], batal = 'Batal') =>
+export const tanya = (judul: string, isi: ReactNode, tombol: Tombol[], batal = kata('Batal')) =>
   set({ dialog: { judul, isi, tombol, batal } });
 export const tutupDialog = () => set({ dialog: null });

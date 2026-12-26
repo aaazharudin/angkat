@@ -1,3 +1,4 @@
+import T from '@/components/T';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Detail from '@/components/Detail';
@@ -41,7 +42,9 @@ export default async function Halaman({ params }: Props) {
       <Detail key={e.id} e={e} />
       {lain.length > 0 && (
         <section>
-          <h2 className="sh">Alatnya dipakai? Coba ini</h2>
+          <h2 className="sh">
+            <T k="Alatnya dipakai? Coba ini" />
+          </h2>
           <div className="cards">
             {lain.map(x => (
               <Kartu key={x.id} e={x} />

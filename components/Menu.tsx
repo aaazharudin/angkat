@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/lib/bahasa';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -21,7 +22,8 @@ export function useKembali() {
 }
 
 export default function Menu() {
-  const path = usePathname(),
+  const t = useT(),
+    path = usePathname(),
     aktif = path.startsWith('/sesi') ? '/program' : '/' + (path.split('/')[1] ?? '');
   useEffect(() => {
     langkah++;
@@ -31,11 +33,11 @@ export default function Menu() {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
   }, []);
   return (
-    <nav id="tab" aria-label="Menu utama">
+    <nav id="tab" aria-label={t('Menu utama')}>
       {MENU.map(([h, i, n]) => (
         <Link key={h} href={h} aria-current={h === aktif ? 'page' : undefined}>
           <Ico n={i} />
-          {n}
+          {t(n)}
         </Link>
       ))}
     </nav>

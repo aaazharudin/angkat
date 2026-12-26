@@ -1,4 +1,5 @@
 'use client';
+import { namaProgram, useT } from '@/lib/bahasa';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { by } from '@/lib/katalog';
@@ -9,13 +10,14 @@ import { mulaiMuat } from './Pemuat';
 import { useMulai } from './useMulai';
 
 export default function DaftarProgram() {
-  const { prog } = useData(),
+  const t = useT(),
+    { prog } = useData(),
     router = useRouter(),
     mulai = useMulai();
   return (
     <>
       <div className="sh wait">
-        <h1>Programmu</h1>
+        <h1>{t('Programmu')}</h1>
         <button
           className="pri"
           type="button"
@@ -25,7 +27,7 @@ export default function DaftarProgram() {
           }}
         >
           <Ico n="tambah" />
-          Buat
+          {t('Buat')}
         </button>
       </div>
       {prog.length ? (
@@ -33,11 +35,14 @@ export default function DaftarProgram() {
           {prog.map(p => (
             <div className="prog" key={p.id}>
               <div>
-                <h3>{p.name}</h3>
+                <h3>{namaProgram(p.name)}</h3>
                 <p className="mut">
                   {p.items.length
-                    ? `${p.items.length} gerakan, total ${p.items.reduce((a, x) => a + x.set, 0)} set`
-                    : 'Masih kosong. Tekan Ubah untuk mengisi.'}
+                    ? t('{n} gerakan, total {set} set', {
+                        n: p.items.length,
+                        set: p.items.reduce((a, x) => a + x.set, 0),
+                      })
+                    : t('Masih kosong. Tekan Ubah untuk mengisi.')}
                 </p>
               </div>
               <div className="strip">
@@ -51,11 +56,11 @@ export default function DaftarProgram() {
                     type="button"
                     onClick={() => mulai(p.name, p.items)}
                   >
-                    Mulai
+                    {t('Mulai')}
                   </button>
                 )}
                 <Link className="btn" href={'/program/ubah?id=' + p.id}>
-                  Ubah
+                  {t('Ubah')}
                 </Link>
               </div>
             </div>
@@ -64,9 +69,9 @@ export default function DaftarProgram() {
       ) : (
         <div className="empty">
           <div>
-            <h2>Bikin program versimu</h2>
+            <h2>{t('Bikin program versimu')}</h2>
             <p className="mut" style={{ fontSize: 16 }}>
-              Susun dari nol, atau tekan "Sesuaikan" pada program di bawah dan ubah sesukamu.
+              {t('Susun dari nol, atau tekan "Sesuaikan" pada program di bawah dan ubah sesukamu.')}
             </p>
           </div>
           <Pic n={by['barbell-deadlift']!.n} />

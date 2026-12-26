@@ -1,4 +1,5 @@
 import mentah from '@/data/katalog.json';
+import { EN } from './en';
 import { ALAT, OTOT, R, type Gerakan } from './data';
 
 /** Semua 680 gerakan. Di browser, impor file ini hanya di halaman yang butuh seluruh daftar. */
@@ -24,10 +25,16 @@ const kunci = L.map(e =>
     R[e.r][0],
     ALAT[e.a],
     ...e.m.slice(0, 3).map(i => OTOT[i[0]]),
+    // Kata Inggrisnya selalu ikut dicari, apa pun bahasa yang dipilih.
+    EN[R[e.r][0]],
+    EN[ALAT[e.a]] ?? '',
+    ...e.m.slice(0, 3).map(i => EN[OTOT[i[0]]]),
   ]
     .join(' ')
     .toLowerCase(),
 );
+/* Id, nama, dan ejaan lain nama ada di awal kunci. */
+const panjangNama = L.map(e => e.id.length + 2 * e.name.length + 2);
 /* Kata sehari-hari, ejaan lain, dan padanannya di katalog. */
 const PADANAN: Record<string, string[]> = {
   pantat: ['bokong'],
@@ -62,12 +69,14 @@ const padanan = (k: string) => [
 ];
 export function cari(q: string, r: string, a: string, fav: string[]) {
   const kata = q.toLowerCase().trim().split(/\s+/).filter(Boolean).map(padanan);
-  return L.filter(
-    e =>
-      (!r || (r === 'fav' ? fav.includes(e.id) : e.r === r)) &&
-      (!a || e.a === a) &&
-      kata.every(pilihan => pilihan.some(k => kunci[e.n].includes(k))),
+  const cocok = (teks: string) => kata.every(pilihan => pilihan.some(k => teks.includes(k)));
+  const hasil = L.filter(
+    e => (!r || (r === 'fav' ? fav.includes(e.id) : e.r === r)) && (!a || e.a === a) && cocok(kunci[e.n]),
   );
+  if (!kata.length) return hasil;
+  // Yang namanya cocok didahulukan daripada yang hanya cocok di otot atau alatnya.
+  const nama = (e: Gerakan) => +cocok(kunci[e.n].slice(0, panjangNama[e.n]));
+  return hasil.sort((x, y) => nama(y) - nama(x));
 }
 const mirip = (a: Gerakan, b: Gerakan) => {
   const w = new Map(b.m),

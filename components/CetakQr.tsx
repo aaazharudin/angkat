@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/lib/bahasa';
 import qrcode from 'qrcode-generator';
 import { useState } from 'react';
 import { ALAT, PANDUAN } from '@/lib/data';
@@ -7,6 +8,7 @@ import { useSiap } from '@/lib/toko';
 import { Ico } from './Ico';
 
 function Qr({ url }: { url: string }) {
+  const t = useT();
   const q = qrcode(0, 'M');
   q.addData(url);
   q.make();
@@ -18,7 +20,7 @@ function Qr({ url }: { url: string }) {
     <svg
       viewBox={`-4 -4 ${n + 8} ${n + 8}`}
       role="img"
-      aria-label={'Kode QR ke ' + url}
+      aria-label={t('Kode QR ke {url}', { url })}
       shapeRendering="crispEdges"
     >
       <path d={d} fill="#000" />
@@ -27,7 +29,8 @@ function Qr({ url }: { url: string }) {
 }
 
 export default function CetakQr() {
-  const siap = useSiap(),
+  const t = useT(),
+    siap = useSiap(),
     [ids, setIds] = useState(() => Object.keys(PANDUAN)),
     [q, setQ] = useState('');
   const situs = process.env.NEXT_PUBLIC_SITE_URL || (siap ? location.origin : ''),
@@ -41,22 +44,24 @@ export default function CetakQr() {
   return (
     <>
       <div className="wait atur">
-        <h1>Cetak QR alat</h1>
+        <h1>{t('Cetak QR alat')}</h1>
         <p className="mut" style={{ fontSize: 16, margin: '10px 0 18px', maxWidth: '60ch' }}>
-          Tempel di alatnya. Member tinggal scan untuk melihat cara benar dan salahnya.
+          {t('Tempel di alatnya. Member tinggal scan untuk melihat cara benar dan salahnya.')}
         </p>
         {siap && lokal && (
           <p className="box" role="alert" style={{ marginBottom: 18 }}>
-            <b>Jangan dicetak dulu.</b> Alamatnya masih {situs}, jadi hanya bisa dibuka di laptop ini. Cetak
-            setelah web online.
+            <b>{t('Jangan dicetak dulu.')}</b>{' '}
+            {t('Alamatnya masih {situs}, jadi hanya bisa dibuka di laptop ini. Cetak setelah web online.', {
+              situs,
+            })}
           </p>
         )}
         <div className="sr" style={{ maxWidth: 520 }}>
           <Ico n="cari" />
           <input
             type="search"
-            placeholder="Tambah alat atau gerakan"
-            aria-label="Tambah alat atau gerakan"
+            placeholder={t('Tambah alat atau gerakan')}
+            aria-label={t('Tambah alat atau gerakan')}
             value={q}
             onChange={e => setQ(e.target.value)}
           />
@@ -77,12 +82,12 @@ export default function CetakQr() {
                     {e.name}
                   </button>
                 ))
-              : 'Gerakannya belum ketemu atau sudah ada di bawah.'}
+              : t('Gerakannya belum ketemu atau sudah ada di bawah.')}
           </div>
         )}
         <div className="row" style={{ margin: '18px 0 24px' }}>
           <button className="pri big" type="button" disabled={!ids.length} onClick={() => print()}>
-            Cetak {ids.length} QR
+            {t('Cetak {n} QR', { n: ids.length })}
           </button>
         </div>
       </div>
@@ -96,13 +101,13 @@ export default function CetakQr() {
                   <Qr url={`${situs}/latihan/${id}`} />
                   <div>
                     <h2>{e.name}</h2>
-                    <p>Scan untuk lihat cara yang benar</p>
-                    <small>{ALAT[e.a]}</small>
+                    <p>{t('Scan untuk lihat cara yang benar')}</p>
+                    <small>{t(ALAT[e.a])}</small>
                   </div>
                   <button
                     className="rd"
                     type="button"
-                    aria-label={`Hapus QR ${e.name}`}
+                    aria-label={t('Hapus QR {nama}', { nama: e.name })}
                     onClick={() => setIds(ids.filter(x => x !== id))}
                   >
                     <Ico n="hapus" />

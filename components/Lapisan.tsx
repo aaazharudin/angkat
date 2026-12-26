@@ -1,10 +1,12 @@
 'use client';
+import { useT } from '@/lib/bahasa';
 import { useEffect, useRef, useState } from 'react';
 import { tutupDialog, tutupToast, useUi } from '@/lib/ui';
 
 /** Pesan singkat dan dialog, dipasang sekali di layout. */
 export default function Lapisan() {
-  const { toast, dialog } = useUi(),
+  const t = useT(),
+    { toast, dialog } = useUi(),
     ref = useRef<HTMLDialogElement>(null),
     [galat, setGalat] = useState('');
   useEffect(() => {
@@ -27,7 +29,7 @@ export default function Lapisan() {
                   tutupToast();
                 }}
               >
-                Urungkan
+                {t('Urungkan')}
               </button>
             )}
           </>
@@ -36,7 +38,10 @@ export default function Lapisan() {
       <dialog
         ref={ref}
         aria-labelledby="dlgh"
-        onClose={tutupDialog}
+        onClose={() => {
+          // Sinyal dari dialog lama bisa terlambat. Jangan sampai menutup dialog yang baru dibuka.
+          if (!ref.current?.open) tutupDialog();
+        }}
         onClick={e => {
           if (e.target === ref.current) tutupDialog();
         }}

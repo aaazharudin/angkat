@@ -1,4 +1,5 @@
 'use client';
+import { desimal, useT } from '@/lib/bahasa';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -38,11 +39,12 @@ function Langkah({
   min: number;
   onUbah: (v: string) => void;
 }) {
+  const t = useT();
   const geser = (d: number) =>
     onUbah(String(Math.round(Math.max(min, angka(nilai) + d) * 100) / 100).replace('.', ','));
   return (
     <div className="step">
-      <button type="button" aria-label={'Kurangi ' + nama} onClick={() => geser(-naik)}>
+      <button type="button" aria-label={t('Kurangi {nama}', { nama })} onClick={() => geser(-naik)}>
         <Ico n="kurang" />
       </button>
       <div>
@@ -50,12 +52,12 @@ function Langkah({
         <input
           id={id}
           inputMode={min ? 'numeric' : 'decimal'}
-          value={nilai}
+          value={min ? nilai : desimal(nilai)}
           placeholder="0"
           onChange={e => onUbah(rapikan(e.target.value, !min))}
         />
       </div>
-      <button type="button" aria-label={'Tambah ' + nama} onClick={() => geser(naik)}>
+      <button type="button" aria-label={t('Tambah {nama}', { nama })} onClick={() => geser(naik)}>
         <Ico n="tambah" />
       </button>
     </div>
@@ -63,7 +65,8 @@ function Langkah({
 }
 
 export default function SesiLatihan() {
-  const d = useData(),
+  const t = useT(),
+    d = useData(),
     siap = useSiap(),
     router = useRouter(),
     [main, setMain] = useState(true),
@@ -82,10 +85,10 @@ export default function SesiLatihan() {
   if (!s || !x || !e)
     return (
       <div className="wait">
-        <h1>Belum ada latihan berjalan</h1>
-        <p style={{ margin: '12px 0 20px' }}>Pilih program, lalu tekan Mulai.</p>
+        <h1>{t('Belum ada latihan berjalan')}</h1>
+        <p style={{ margin: '12px 0 20px' }}>{t('Pilih program, lalu tekan Mulai.')}</p>
         <Link className="btn pri big" href="/program">
-          Pilih program
+          {t('Pilih program')}
         </Link>
       </div>
     );
@@ -109,12 +112,12 @@ export default function SesiLatihan() {
     });
   const tandai = () => {
     siapkanBunyi();
-    if (!selesaikanSet(k)) return toast(`Isi jumlah ${satuan.toLowerCase()} dulu, minimal 1.`);
+    if (!selesaikanSet(k)) return toast(t(`Isi jumlah ${satuan.toLowerCase()} dulu, minimal 1.`));
     // Set terakhir dari seluruh latihan tidak perlu istirahat lagi.
     if (s.items.flatMap(x => x.sets).filter(z => !z.ok).length > 1) mulaiIstirahat();
   };
   const pilih = (i: number) => {
-    if (x.sets[i].ok) toast(`Set ${i + 1} dibuka lagi. Ubah, lalu selesaikan ulang.`);
+    if (x.sets[i].ok) toast(t('Set {n} dibuka lagi. Ubah, lalu selesaikan ulang.', { n: i + 1 }));
     edit(x => {
       x.sets[i].ok = false;
       x.k = i;
@@ -123,9 +126,9 @@ export default function SesiLatihan() {
   const lain = gantiAlat(e).filter(y => !s.items.some(x => x.id === y.id));
   const ganti = () =>
     tanya(
-      'Alatnya dipakai?',
-      'Pilih gerakan lain untuk otot yang sama. Programmu tidak berubah.',
-      lain.map(y => [`${y.name} (${ALAT[y.a]})`, () => gantiGerakan(y, e.u)]),
+      t('Alatnya dipakai?'),
+      t('Pilih gerakan lain untuk otot yang sama. Programmu tidak berubah.'),
+      lain.map(y => [`${y.name} (${t(ALAT[y.a])})`, () => gantiGerakan(y, e.u)]),
     );
   const selesai = () => {
     const sisa = s.items.flatMap(x => x.sets).filter(z => !z.ok).length;
@@ -134,15 +137,17 @@ export default function SesiLatihan() {
       mulaiMuat('/riwayat');
       router.push('/riwayat');
       toast(
-        selesaiSesi() ? 'Kerja bagus! Latihanmu tersimpan.' : 'Latihan ditutup. Belum ada set yang dicatat.',
+        selesaiSesi()
+          ? t('Kerja bagus! Latihanmu tersimpan.')
+          : t('Latihan ditutup. Belum ada set yang dicatat.'),
       );
     };
     if (sisa)
       tanya(
-        'Sudahi latihan sekarang?',
-        `Masih ada ${sisa} set yang belum selesai. Set itu tidak masuk riwayat.`,
-        [['Sudahi latihan', tutup]],
-        'Lanjut latihan',
+        t('Sudahi latihan sekarang?'),
+        t('Masih ada {n} set yang belum selesai. Set itu tidak masuk riwayat.', { n: sisa }),
+        [[t('Sudahi latihan'), tutup]],
+        t('Lanjut latihan'),
       );
     else tutup();
   };
@@ -154,27 +159,31 @@ export default function SesiLatihan() {
         setMain={setMain}
         label={<Istirahat />}
         atas={
-          <button className="rd" type="button" aria-label="Akhiri latihan" onClick={selesai}>
+          <button className="rd" type="button" aria-label={t('Akhiri latihan')} onClick={selesai}>
             <Ico n="hapus" />
           </button>
         }
       />
       <div className="side">
         <div className="info">
-          <div className="dots" role="img" aria-label={`Gerakan ${s.i + 1} dari ${s.items.length}`}>
+          <div
+            className="dots"
+            role="img"
+            aria-label={t('Gerakan {i} dari {n}', { i: s.i + 1, n: s.items.length })}
+          >
             {s.items.map((y, i) => (
               <i key={i} className={i === s.i ? 'on' : y.sets.every(z => z.ok) ? 'done' : ''} />
             ))}
           </div>
           <h1>{e.name}</h1>
-          {last && <p className="mut">Terakhir {last}</p>}
+          {last && <p className="mut">{t('Terakhir {hasil}', { hasil: last })}</p>}
           <div className="duatombol">
             <Link className="btn" href={'/latihan/' + e.id}>
-              Cara benar & salah
+              {t('Cara benar & salah')}
             </Link>
             {!semua && lain.length > 0 && (
               <button type="button" onClick={ganti}>
-                Ganti gerakan
+                {t('Ganti gerakan')}
               </button>
             )}
           </div>
@@ -190,10 +199,10 @@ export default function SesiLatihan() {
             >
               <span>
                 Set {i + 1}
-                {z.ok && <span className="visually-hidden"> selesai</span>}
+                {z.ok && <span className="visually-hidden"> {t('selesai')}</span>}
               </span>
               <b>
-                {angka(z.kg) ? z.kg + ' × ' : ''}
+                {angka(z.kg) ? desimal(z.kg) + ' × ' : ''}
                 {z.n}
               </b>
             </button>
@@ -201,7 +210,7 @@ export default function SesiLatihan() {
           <button
             className="add"
             type="button"
-            aria-label="Tambah set"
+            aria-label={t('Tambah set')}
             onClick={() =>
               edit(x => {
                 const l = x.sets.at(-1)!;
@@ -216,7 +225,7 @@ export default function SesiLatihan() {
         <div className="box">
           <Langkah
             id="in-kg"
-            nama="Beban (kg)"
+            nama={t('Beban (kg)')}
             nilai={z.kg}
             naik={2.5}
             min={0}
@@ -228,7 +237,7 @@ export default function SesiLatihan() {
           />
           <Langkah
             id="in-n"
-            nama={satuan}
+            nama={t(satuan)}
             nilai={z.n}
             naik={naik}
             min={1}
@@ -243,29 +252,29 @@ export default function SesiLatihan() {
           {semua ? (
             akhir ? (
               <button className="pri big wide" type="button" onClick={selesai}>
-                Selesai latihan
+                {t('Selesai latihan')}
               </button>
             ) : (
               <button className="pri big wide" type="button" onClick={() => ke(1)}>
-                Gerakan berikutnya
+                {t('Gerakan berikutnya')}
               </button>
             )
           ) : (
             <button className="pri big wide" type="button" onClick={tandai}>
               <Ico n="cek" />
-              Selesaikan set {k + 1}
+              {t('Selesaikan set {n}', { n: k + 1 })}
             </button>
           )}
         </div>
         <div className="row">
           {s.i > 0 && (
             <button style={{ flex: 1 }} type="button" onClick={() => ke(-1)}>
-              Sebelumnya
+              {t('Sebelumnya')}
             </button>
           )}
           {!akhir && !semua && (
             <button style={{ flex: 1 }} type="button" onClick={() => ke(1)}>
-              Lewati gerakan
+              {t('Lewati gerakan')}
             </button>
           )}
         </div>

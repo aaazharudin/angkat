@@ -51,6 +51,7 @@ Kebanyakan panduan hanya menunjukkan cara yang benar. Angkat juga memperagakan *
 - **Istirahat tanpa melihat jam.** HP berbunyi atau bergetar saat waktunya lanjut.
 - **Ganti gerakan saat alatnya dipakai.** Angkat menawarkan gerakan lain untuk otot yang sama.
 - **Pantau progresmu.** Lihat perubahan beban tiap gerakan, riwayat latihan, dan berapa minggu beruntun targetmu tercapai.
+- **Pilih bahasa.** Tekan ID atau EN di beranda dan halaman gerakan. Semua teks ikut berganti.
 - **Pasang di layar utama HP.** Gerakan yang pernah dibuka bisa dilihat lagi tanpa internet.
 
 **Datamu tetap milikmu.** Catatan latihan disimpan di browser HP-mu, tidak dikirim ke server.
@@ -115,6 +116,8 @@ lib/perbaikan.ts     Cara memperbaiki tiap kesalahan gerakan
 lib/katalog.ts       Daftar dan pencarian 680 gerakan
 components/Pemuat.tsx Tanda sedang dimuat: layar pembuka, garis pindah halaman
 lib/toko.ts          Data member, disimpan di browser
+lib/en.ts            Terjemahan Inggris untuk teks aplikasi
+lib/perbaikan-en.ts  Terjemahan Inggris untuk kesalahan gerakan dan perbaikannya
 lib/tanda.ts         Bunyi, getar, dan layar tetap menyala
 lib/player/          Pemutar 3D
 data/                Katalog gerakan
@@ -132,6 +135,7 @@ docs/gambar/         Tangkapan layar untuk README
 
 - **Kalimat perbaikan gerakan:** `lib/perbaikan.ts`, satu baris per kesalahan dengan format `nama kesalahan|cara memperbaiki`. Bagian kiri harus sama dengan nama di `data/katalog.json`.
 - **Program siap pakai dan panduan alat:** `lib/data.ts`.
+- **Bahasa Inggris:** kalau teks Indonesia diubah, ubah juga pasangannya di `lib/en.ts` atau `lib/perbaikan-en.ts`. Teks yang belum punya pasangan tetap tampil dalam bahasa Indonesia.
 - **Warna dan ukuran:** baris `:root` di `app/globals.css`.
 - **Isi `public/data` atau `public/gambar`:** naikkan `VERSI` di `public/sw.js`, supaya HP member mengambil file yang baru.
 

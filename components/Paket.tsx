@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/lib/bahasa';
 import { useRouter } from 'next/navigation';
 import { programBaru, type ItemProgram } from '@/lib/toko';
 import Foto from './Foto';
@@ -7,10 +8,11 @@ import { useMulai } from './useMulai';
 
 export type IsiPaket = { nama: string; ket: string; gambar: string; set: number; items: ItemProgram[] };
 export default function Paket({ daftar }: { daftar: IsiPaket[] }) {
-  const mulai = useMulai(),
+  const t = useT(),
+    mulai = useMulai(),
     router = useRouter();
   return (
-    <div className="scroll" tabIndex={0} role="group" aria-label="Program siap pakai">
+    <div className="scroll" tabIndex={0} role="group" aria-label={t('Program siap pakai')}>
       {daftar.map(p => (
         <article className="pc" key={p.nama}>
           <span className="pic">
@@ -18,10 +20,10 @@ export default function Paket({ daftar }: { daftar: IsiPaket[] }) {
           </span>
           <div className="in">
             <div>
-              <h3>{p.nama}</h3>
-              <p style={{ margin: '6px 0' }}>{p.ket}</p>
+              <h3>{t(p.nama)}</h3>
+              <p style={{ margin: '6px 0' }}>{t(p.ket)}</p>
               <p className="mut">
-                {p.items.length} gerakan, masing-masing {p.set} set
+                {t('{n} gerakan, masing-masing {set} set', { n: p.items.length, set: p.set })}
               </p>
             </div>
             <div className="row">
@@ -31,16 +33,16 @@ export default function Paket({ daftar }: { daftar: IsiPaket[] }) {
                 type="button"
                 onClick={() => mulai(p.nama, p.items)}
               >
-                Mulai
+                {t('Mulai')}
               </button>
               <button
                 type="button"
                 onClick={() => {
                   mulaiMuat('/program/ubah');
-                  router.push('/program/ubah?id=' + programBaru(p.nama, p.items).id);
+                  router.push('/program/ubah?id=' + programBaru(t(p.nama), p.items).id);
                 }}
               >
-                Sesuaikan
+                {t('Sesuaikan')}
               </button>
             </div>
           </div>

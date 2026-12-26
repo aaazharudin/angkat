@@ -1,14 +1,15 @@
 'use client';
+import { kata, useT } from '@/lib/bahasa';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { toast } from '@/lib/ui';
 import { Ico } from './Ico';
 
 /* Semua tanda "sedang dimuat": layar pembuka, garis saat pindah halaman, dan putaran kecil. */
-export const Memuat = ({ teks = 'Sebentar, ya…' }: { teks?: string }) => (
+export const Memuat = () => (
   <div className="memuat" role="status">
     <i className="putar" />
-    {teks}
+    {useT()('Sebentar, ya…')}
   </div>
 );
 
@@ -27,12 +28,13 @@ export function mulaiMuat(href: string) {
   atur(u.pathname);
   jam = setTimeout(() => {
     atur('');
-    toast('Halamannya belum terbuka. Cek koneksimu, lalu coba lagi.');
+    toast(kata('Halamannya belum terbuka. Cek koneksimu, lalu coba lagi.'));
   }, 15e3);
 }
 
 export function GarisMuat() {
-  const path = usePathname(),
+  const t = useT(),
+    path = usePathname(),
     aktif = useSyncExternalStore(
       f => {
         pendengar.add(f);
@@ -58,7 +60,7 @@ export function GarisMuat() {
   }, []);
   return aktif ? (
     <div id="garis" role="status">
-      <span className="visually-hidden">Membuka halaman</span>
+      <span className="visually-hidden">{t('Membuka halaman')}</span>
     </div>
   ) : null;
 }
@@ -75,7 +77,8 @@ function sisaBuka() {
 }
 /** Layar pembuka. Ikut tercetak di HTML, jadi langsung terlihat sebelum aplikasinya siap. */
 export function Pembuka() {
-  const [tahap, setTahap] = useState<'muat' | 'pergi' | 'selesai'>('muat');
+  const t = useT(),
+    [tahap, setTahap] = useState<'muat' | 'pergi' | 'selesai'>('muat');
   useEffect(() => {
     const tunggu = (ms: number) => new Promise(r => setTimeout(r, ms));
     // Tidak dibatalkan saat efek diulang, karena sisaBuka() hanya menghitung penuh sekali.
@@ -93,9 +96,9 @@ export function Pembuka() {
     <div id="pembuka" className={tahap} role="status">
       <Ico n="latihan" />
       <b>Angkat</b>
-      <p>Nggak bingung lagi di gym</p>
+      <p>{t('Nggak bingung lagi di gym')}</p>
       <i className="isi" />
-      <span className="visually-hidden">Menyiapkan aplikasi</span>
+      <span className="visually-hidden">{t('Menyiapkan aplikasi')}</span>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/lib/bahasa';
 import { useState } from 'react';
 import { ALAT, R } from '@/lib/data';
 import { cari } from '@/lib/katalog';
@@ -8,7 +9,8 @@ import { Kartu } from './Kartu';
 
 let batasTerakhir = 40; // supaya posisi daftar tetap saat kembali dari satu gerakan
 export default function Daftar() {
-  const { f, fav } = useData(),
+  const t = useT(),
+    { f, fav } = useData(),
     [batas, setB] = useState(batasTerakhir),
     setBatas = (n: number) => {
       batasTerakhir = n;
@@ -24,23 +26,23 @@ export default function Daftar() {
   return (
     <>
       <div className="find">
-        <h1>Cari latihan</h1>
+        <h1>{t('Cari latihan')}</h1>
         <div className="t">
           <div className="sr">
             <Ico n="cari" />
             <input
               type="search"
-              placeholder="Cari gerakan"
-              aria-label="Cari gerakan atau otot"
+              placeholder={t('Cari gerakan')}
+              aria-label={t('Cari gerakan atau otot')}
               value={f.q}
               onChange={e => saring({ q: e.target.value })}
             />
           </div>
-          <select aria-label="Alat" value={f.a} onChange={e => saring({ a: e.target.value })}>
-            <option value="">Semua alat</option>
+          <select aria-label={t('Alat')} value={f.a} onChange={e => saring({ a: e.target.value })}>
+            <option value="">{t('Semua alat')}</option>
             {Object.entries(ALAT).map(([k, v]) => (
               <option key={k} value={k}>
-                {v}
+                {t(v)}
               </option>
             ))}
           </select>
@@ -56,7 +58,7 @@ export default function Daftar() {
                 aria-pressed={f.r === k}
                 onClick={() => saring({ r: k })}
               >
-                {n}
+                {t(n)}
               </button>
             ),
           )}
@@ -64,10 +66,10 @@ export default function Daftar() {
       </div>
       <p id="hit" className="mut" style={{ margin: '4px 0 14px' }} role="status">
         {hasil.length
-          ? hasil.length + ' gerakan'
+          ? t('{n} gerakan', { n: hasil.length })
           : f.r === 'fav' && !fav.length
-            ? 'Belum ada favorit. Buka satu gerakan, lalu ketuk tanda hati untuk menyimpannya di sini.'
-            : 'Gerakannya belum ketemu. Coba kata lain, atau ganti pilihan alat dan bagian tubuhnya.'}
+            ? t('Belum ada favorit. Buka satu gerakan, lalu ketuk tanda hati untuk menyimpannya di sini.')
+            : t('Gerakannya belum ketemu. Coba kata lain, atau ganti pilihan alat dan bagian tubuhnya.')}
       </p>
       <div className="cards">
         {hasil.slice(0, batas).map(e => (
@@ -77,7 +79,7 @@ export default function Daftar() {
       {hasil.length > batas && (
         <div style={{ textAlign: 'center', marginTop: 28 }}>
           <button className="big" type="button" onClick={() => setBatas(batas + 40)}>
-            Lihat gerakan lainnya
+            {t('Lihat gerakan lainnya')}
           </button>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { TandaBahasa } from '@/components/PilihBahasa';
 import type { Metadata, Viewport } from 'next';
 import { Barlow, Barlow_Condensed } from 'next/font/google';
 import type { ReactNode } from 'react';
@@ -22,10 +23,11 @@ export const viewport: Viewport = { themeColor: '#121418', viewportFit: 'cover' 
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" className={`${isi.variable} ${judul.variable}`}>
+    <html lang="id" suppressHydrationWarning className={`${isi.variable} ${judul.variable}`}>
       <body>
         <Pembuka />
         <GarisMuat />
+        <TandaBahasa />
         <Menu />
         <main id="app">{children}</main>
         <Lapisan />

@@ -1,4 +1,5 @@
 'use client';
+import { desimal, kata, useT } from '@/lib/bahasa';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ExercisePlayer } from '@/lib/player';
 import alat from '@/data/alat.json';
@@ -45,11 +46,12 @@ export default function Panggung({
   otot = 0,
   label,
 }: Props) {
-  const { sex, pelan } = useData(),
+  const t = useT(),
+    { sex, pelan } = useData(),
     wadah = useRef<HTMLDivElement>(null),
     geser = useRef<HTMLInputElement>(null);
   const [pl, setPl] = useState<ExercisePlayer | null>(null),
-    [pesan, setPesan] = useState('Menyiapkan model 3D…'),
+    [pesan, setPesan] = useState(''),
     [gagal, setGagal] = useState(false),
     [coba, setCoba] = useState(0);
 
@@ -64,7 +66,7 @@ export default function Panggung({
     wadah.current!.append(kanvas);
     setPl(null);
     setGagal(false);
-    setPesan('Menyiapkan model 3D…');
+    setPesan(kata('Menyiapkan model 3D…'));
     (async () => {
       try {
         p = await ambil();
@@ -73,7 +75,7 @@ export default function Panggung({
           if (geser.current && p!.frames > 1) geser.current.value = String((f / (p!.frames - 1)) * 100);
         };
         p.library.onBytes = n => {
-          if (!batal) setPesan(`Menyiapkan model 3D… ${(n / 1e6).toFixed(1).replace('.', ',')} MB`);
+          if (!batal) setPesan(`${kata('Menyiapkan model 3D…')} ${desimal((n / 1e6).toFixed(1))} MB`);
         };
         p.library.meta!.sh[e.id] = e.sh;
         if (
@@ -91,7 +93,7 @@ export default function Panggung({
       } catch (x) {
         if (!batal) {
           console.warn(x);
-          setPesan('Model 3D belum bisa dimuat. Cek koneksimu.');
+          setPesan(kata('Model 3D belum bisa dimuat. Cek koneksimu.'));
           setGagal(true);
         }
       }
@@ -128,7 +130,7 @@ export default function Panggung({
         <button
           className="rd"
           type="button"
-          aria-label={`Ganti ke model ${sex === 'male' ? 'perempuan' : 'laki-laki'}`}
+          aria-label={t(sex === 'male' ? 'Ganti ke model perempuan' : 'Ganti ke model laki-laki')}
           onClick={() =>
             ubah(d => {
               d.sex = sex === 'male' ? 'female' : 'male';
@@ -144,7 +146,7 @@ export default function Panggung({
         {pesan}
         {gagal && (
           <button type="button" onClick={() => setCoba(coba + 1)}>
-            Coba lagi
+            {t('Coba lagi')}
           </button>
         )}
       </div>
@@ -152,7 +154,7 @@ export default function Panggung({
         <button
           className="rd"
           type="button"
-          aria-label={main ? 'Jeda' : 'Putar'}
+          aria-label={t(main ? 'Jeda' : 'Putar')}
           onClick={() => setMain(!main)}
         >
           <Ico n={main ? 'jeda' : 'main'} />
@@ -163,7 +165,7 @@ export default function Panggung({
           min="0"
           max="100"
           defaultValue="0"
-          aria-label="Posisi gerakan"
+          aria-label={t('Posisi gerakan')}
           onInput={v => {
             setMain(false);
             pl?.pause();
@@ -180,7 +182,7 @@ export default function Panggung({
             })
           }
         >
-          Pelan
+          {t('Pelan')}
         </button>
       </div>
     </div>

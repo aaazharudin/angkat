@@ -68,6 +68,7 @@ Tidak termasuk: pembayaran, catatan makanan, chat, dan aplikasi Play Store atau 
 ### Semua layar
 
 - Tidak ada geser ke samping di layar selebar 360 px.
+- Bahasa bisa diganti antara Indonesia dan Inggris. Pilihannya diingat di browser.
 - Setiap kali member menunggu, ada tanda sedang dimuat: saat aplikasi dibuka, pindah halaman, serta memuat gambar dan model 3D. Kalau model gagal dimuat, ada tombol coba lagi.
 - Tombol minimal 44 px dan bisa dipakai dengan keyboard.
 - Animasi tidak berputar otomatis kalau HP memakai setelan kurangi gerakan.

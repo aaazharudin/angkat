@@ -1,4 +1,5 @@
 'use client';
+import { kata, namaProgram } from '@/lib/bahasa';
 import { useRouter } from 'next/navigation';
 import { mulaiSesi, selesaiSesi, useData, type ItemProgram } from '@/lib/toko';
 import { tanya } from '@/lib/ui';
@@ -16,18 +17,21 @@ export function useMulai() {
     };
     if (!ses) return mulai();
     tanya(
-      'Latihan sebelumnya belum selesai',
-      `"${ses.name}" masih berjalan. Kalau kamu mulai yang baru, set yang sudah selesai tetap tersimpan di riwayat.`,
+      kata('Latihan sebelumnya belum selesai'),
+      kata(
+        '"{nama}" masih berjalan. Kalau kamu mulai yang baru, set yang sudah selesai tetap tersimpan di riwayat.',
+        { nama: namaProgram(ses.name) },
+      ),
       [
         [
-          'Lanjutkan latihan tadi',
+          kata('Lanjutkan latihan tadi'),
           () => {
             mulaiMuat('/sesi');
             router.push('/sesi');
           },
         ],
         [
-          'Mulai latihan baru',
+          kata('Mulai latihan baru'),
           () => {
             selesaiSesi();
             mulai();

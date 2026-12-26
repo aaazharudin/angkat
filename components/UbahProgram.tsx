@@ -1,4 +1,5 @@
 'use client';
+import { kata, useT } from '@/lib/bahasa';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { UNIT } from '@/lib/data';
@@ -10,7 +11,8 @@ import { Memuat, mulaiMuat } from './Pemuat';
 import { useMulai } from './useMulai';
 
 export default function UbahProgram() {
-  const id = useSearchParams().get('id'),
+  const t = useT(),
+    id = useSearchParams().get('id'),
     { prog } = useData(),
     siap = useSiap(),
     router = useRouter(),
@@ -20,10 +22,10 @@ export default function UbahProgram() {
   if (!p)
     return (
       <div className="wait">
-        <h1>Program ini tidak ada</h1>
+        <h1>{t('Program ini tidak ada')}</h1>
         <p style={{ margin: '16px 0' }}>
           <Link className="btn pri" href="/program">
-            Lihat programmu
+            {t('Lihat programmu')}
           </Link>
         </p>
       </div>
@@ -39,12 +41,12 @@ export default function UbahProgram() {
   return (
     <div className="wait" style={{ display: 'grid', gap: 18, maxWidth: 720, margin: 'auto' }}>
       <div className="row" style={{ flexWrap: 'nowrap' }}>
-        <Link className="btn rd" href="/program" aria-label="Kembali">
+        <Link className="btn rd" href="/program" aria-label={t('Kembali')}>
           <Ico n="balik" />
         </Link>
         <input
           id="nama"
-          aria-label="Nama program"
+          aria-label={t('Nama program')}
           value={p.name}
           onChange={e =>
             edit(p => {
@@ -54,7 +56,7 @@ export default function UbahProgram() {
           onBlur={() => {
             if (!p.name.trim())
               edit(p => {
-                p.name = 'Tanpa nama';
+                p.name = kata('Tanpa nama');
               });
           }}
           style={{ font: '700 26px var(--hd)' }}
@@ -81,7 +83,7 @@ export default function UbahProgram() {
                           angka(i, 'set', v.target.value, 20);
                           v.target.value = String(x.set);
                         }}
-                        aria-label="Jumlah set"
+                        aria-label={t('Jumlah set')}
                       />
                       <span>×</span>
                       <input
@@ -92,9 +94,9 @@ export default function UbahProgram() {
                           angka(i, 'n', v.target.value, 999);
                           v.target.value = String(x.n);
                         }}
-                        aria-label={'Jumlah ' + UNIT[e.u]}
+                        aria-label={t('Jumlah ' + UNIT[e.u])}
                       />
-                      <span>{e.u === 'rep' ? 'rep' : UNIT[e.u]}</span>
+                      <span>{t(e.u === 'rep' ? 'rep' : UNIT[e.u])}</span>
                     </div>
                   </div>
                   <div style={{ display: 'grid', gap: 6 }}>
@@ -102,7 +104,7 @@ export default function UbahProgram() {
                       <button
                         className="rd"
                         type="button"
-                        aria-label={'Naikkan ' + e.name}
+                        aria-label={t('Naikkan {nama}', { nama: e.name })}
                         onClick={() =>
                           edit(p => {
                             [p.items[i - 1], p.items[i]] = [p.items[i], p.items[i - 1]];
@@ -115,9 +117,9 @@ export default function UbahProgram() {
                     <button
                       className="rd"
                       type="button"
-                      aria-label={'Hapus ' + e.name}
+                      aria-label={t('Hapus {nama}', { nama: e.name })}
                       onClick={() =>
-                        ubahBisaUrung('Gerakan dihapus', d => {
+                        ubahBisaUrung(t('Gerakan dihapus'), d => {
                           d.prog.find(y => y.id === id)!.items.splice(i, 1);
                         })
                       }
@@ -131,32 +133,33 @@ export default function UbahProgram() {
           })
         ) : (
           <p className="box">
-            Program ini masih kosong. Tekan "Tambah gerakan", buka gerakan yang kamu mau, lalu tekan "Tambah
-            ke program".
+            {t(
+              'Program ini masih kosong. Tekan "Tambah gerakan", buka gerakan yang kamu mau, lalu tekan "Tambah ke program".',
+            )}
           </p>
         )}
       </div>
       {p.items.length > 0 && (
         <button className="pri big" type="button" onClick={() => mulai(p.name, p.items)}>
-          Mulai latihan
+          {t('Mulai latihan')}
         </button>
       )}
       <div className="row">
         <Link className="btn" style={{ flex: 1 }} href="/latihan">
           <Ico n="tambah" />
-          Tambah gerakan
+          {t('Tambah gerakan')}
         </Link>
         <button
           type="button"
           onClick={() => {
             mulaiMuat('/program');
             router.replace('/program');
-            ubahBisaUrung('Program dihapus', d => {
+            ubahBisaUrung(t('Program dihapus'), d => {
               d.prog = d.prog.filter(x => x.id !== id);
             });
           }}
         >
-          Hapus program
+          {t('Hapus program')}
         </button>
       </div>
     </div>

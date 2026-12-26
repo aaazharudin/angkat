@@ -1,3 +1,4 @@
+import T from './T';
 import Link from 'next/link';
 import { ALAT, OTOT, type Gerakan } from '@/lib/data';
 import { Gambar } from './Gambar';
@@ -12,7 +13,7 @@ export const Kartu = ({ e }: { e: Gerakan }) => (
     <Pic n={e.n} />
     <h3>{e.name}</h3>
     <small>
-      {OTOT[e.m[0][0]]} · {ALAT[e.a]}
+      <T k={OTOT[e.m[0][0]]} /> · <T k={ALAT[e.a]} />
     </small>
   </Link>
 );

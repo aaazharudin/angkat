@@ -1,4 +1,7 @@
 'use client';
+import { useBahasa, useT } from '@/lib/bahasa';
+import { SALAH_EN } from '@/lib/perbaikan-en';
+import PilihBahasa from './PilihBahasa';
 import { useEffect, useState } from 'react';
 import { ALAT, OTOT, PANDUAN, R, type Gerakan } from '@/lib/data';
 import { FIX } from '@/lib/perbaikan';
@@ -9,7 +12,11 @@ import { useKembali } from './Menu';
 import Panggung from './Panggung';
 
 export default function Detail({ e }: { e: Gerakan }) {
-  const d = useData(),
+  const t = useT(),
+    en = useBahasa() === 'en',
+    sebut = (n: string) => (en && SALAH_EN[n]?.[0]) || n,
+    perbaiki = (n: string) => (en && SALAH_EN[n]?.[1]) || FIX[n],
+    d = useData(),
     kembali = useKembali(),
     [main, setMain] = useState(true);
   const [titik, setTitik] = useState<string | null>(null),
@@ -43,10 +50,10 @@ export default function Detail({ e }: { e: Gerakan }) {
   const tambah = () => {
     const item = { id: e.id, set: 3, n: e.u === 'dtk' ? 30 : 10 };
     tanya(
-      'Tambah ke program',
+      t('Tambah ke program'),
       d.prog.length
-        ? 'Mau dimasukkan ke program mana?'
-        : 'Kamu belum punya program. Buat satu, gerakan ini langsung masuk.',
+        ? t('Mau dimasukkan ke program mana?')
+        : t('Kamu belum punya program. Buat satu, gerakan ini langsung masuk.'),
       [
         ...d.prog.map(
           p =>
@@ -56,14 +63,14 @@ export default function Detail({ e }: { e: Gerakan }) {
                 ubah(x => {
                   x.prog.find(y => y.id === p.id)?.items.push(item);
                 });
-                toast('Ditambahkan ke ' + p.name);
+                toast(t('Ditambahkan ke {nama}', { nama: p.name }));
               },
             ] as [string, () => void],
         ),
         [
-          'Buat program baru',
+          t('Buat program baru'),
           () => {
-            toast('Ditambahkan ke ' + programBaru(null, [item]).name);
+            toast(t('Ditambahkan ke {nama}', { nama: programBaru(null, [item]).name }));
           },
         ],
       ],
@@ -83,28 +90,31 @@ export default function Detail({ e }: { e: Gerakan }) {
         salah={salah}
         otot={otot}
         label={
-          <div className={salah ? 'lbl salah' : 'lbl'} id="label" role="status">
-            <i>
-              <Ico n={salah ? 'hapus' : 'cek'} />
-            </i>
-            {salah ? 'Contoh salah' : 'Contoh benar'}
-          </div>
+          <>
+            <PilihBahasa />
+            <div className={salah ? 'lbl salah' : 'lbl'} id="label" role="status">
+              <i>
+                <Ico n={salah ? 'hapus' : 'cek'} />
+              </i>
+              {t(salah ? 'Contoh salah' : 'Contoh benar')}
+            </div>
+          </>
         }
         atas={
           <>
-            <button className="rd" type="button" aria-label="Kembali" onClick={kembali}>
+            <button className="rd" type="button" aria-label={t('Kembali')} onClick={kembali}>
               <Ico n="balik" />
             </button>
             <button
               className="rd fav"
               type="button"
-              aria-label="Favorit"
+              aria-label={t('Favorit')}
               aria-pressed={fav}
               onClick={() => {
                 ubah(x => {
                   x.fav = fav ? x.fav.filter(i => i !== e.id) : [...x.fav, e.id];
                 });
-                toast(fav ? 'Dihapus dari favorit' : 'Disimpan ke favorit');
+                toast(t(fav ? 'Dihapus dari favorit' : 'Disimpan ke favorit'));
               }}
             >
               <Ico n="hati" />
@@ -115,27 +125,30 @@ export default function Detail({ e }: { e: Gerakan }) {
       <div className="side">
         <h1>{e.name}</h1>
         <div id="bentuk" className={salah ? 'bentuk salah' : 'bentuk'}>
-          <div className="seg" role="group" aria-label="Pilih contoh gerakan">
+          <div className="seg" role="group" aria-label={t('Pilih contoh gerakan')}>
             <button type="button" aria-pressed={!salah} onClick={() => mode(false)}>
               <Ico n="cek" />
-              Cara benar
+              {t('Cara benar')}
             </button>
             <button type="button" aria-pressed={salah} onClick={() => mode(true)}>
               <Ico n="hapus" />
-              Cara salah
+              {t('Cara salah')}
             </button>
           </div>
           <p>
             {salah ? (
               <>
-                Ini yang sering keliru. Bagian <b className="m">merah</b> di model adalah letak salahnya.
+                {t('Ini yang sering keliru. Bagian')} <b className="m">{t('merah')}</b>{' '}
+                {t('di model adalah letak salahnya.')}
               </>
             ) : titik ? (
               <>
-                Bagian <b className="h">hijau</b> di model adalah posisi yang benar.
+                {t('Bagian')} <b className="h">{t('hijau')}</b> {t('di model adalah posisi yang benar.')}
               </>
             ) : (
-              `Tiru gerakan modelnya, sambil perhatikan ${e.x.length} hal ini. Ketuk untuk melihat letaknya.`
+              t('Tiru gerakan modelnya, sambil perhatikan {n} hal ini. Ketuk untuk melihat letaknya.', {
+                n: e.x.length,
+              })
             )}
           </p>
           <div className="poin">
@@ -147,15 +160,15 @@ export default function Detail({ e }: { e: Gerakan }) {
                 <span>
                   {salah ? (
                     <>
-                      <b>{nama}</b>
+                      <b>{sebut(nama)}</b>
                       {titik === id && (
                         <span className="fix">
-                          <b>Perbaiki:</b> {FIX[nama]}
+                          <b>{t('Perbaiki:')}</b> {perbaiki(nama)}
                         </span>
                       )}
                     </>
                   ) : (
-                    FIX[nama]
+                    perbaiki(nama)
                   )}
                 </span>
               </button>
@@ -164,15 +177,15 @@ export default function Detail({ e }: { e: Gerakan }) {
         </div>
         <button className="pri big wide" type="button" onClick={tambah}>
           <Ico n="tambah" />
-          Tambah ke program
+          {t('Tambah ke program')}
         </button>
         <div className="tags">
-          <span>{R[e.r][0]}</span>
-          <span>{ALAT[e.a]}</span>
-          {last && <span>Terakhir {last}</span>}
+          <span>{t(R[e.r][0])}</span>
+          <span>{t(ALAT[e.a])}</span>
+          {last && <span>{t('Terakhir {hasil}', { hasil: last })}</span>}
         </div>
         <div>
-          <h2 className="sh">Otot yang dilatih</h2>
+          <h2 className="sh">{t('Otot yang dilatih')}</h2>
           <div className="mus">
             {e.m.map(([o, v], i) => (
               <button
@@ -181,7 +194,7 @@ export default function Detail({ e }: { e: Gerakan }) {
                 aria-pressed={!otot || otot === i + 1}
                 onClick={() => sorot(i + 1)}
               >
-                <span>{OTOT[o]}</span>
+                <span>{t(OTOT[o])}</span>
                 <span>
                   <i style={{ width: v * 100 + '%' }} />
                 </span>
@@ -189,38 +202,38 @@ export default function Detail({ e }: { e: Gerakan }) {
             ))}
           </div>
           <p className="mut">
-            Makin panjang garisnya, makin besar kerjanya. Ketuk untuk melihat letak ototnya.
+            {t('Makin panjang garisnya, makin besar kerjanya. Ketuk untuk melihat letak ototnya.')}
           </p>
         </div>
         <div className="box">
           {g ? (
             <>
-              <h2>Atur alatnya dulu</h2>
+              <h2>{t('Atur alatnya dulu')}</h2>
               <ul style={{ margin: '12px 0 22px' }}>
                 {g[0].map(x => (
-                  <li key={x}>{x}</li>
+                  <li key={x}>{t(x)}</li>
                 ))}
               </ul>
-              <h2>Cara melakukannya</h2>
+              <h2>{t('Cara melakukannya')}</h2>
               <ol style={{ marginTop: 12 }}>
                 {g[1].map(x => (
-                  <li key={x}>{x}</li>
+                  <li key={x}>{t(x)}</li>
                 ))}
               </ol>
             </>
           ) : (
             <>
-              <h2>Baru pertama coba?</h2>
+              <h2>{t('Baru pertama coba?')}</h2>
               <ul style={{ marginTop: 12 }}>
                 {e.u === 'rep' ? (
                   <>
-                    <li>Mulai tanpa beban atau dengan beban paling ringan.</li>
-                    <li>Akhiri set saat kamu masih sanggup 2–3 repetisi lagi.</li>
+                    <li>{t('Mulai tanpa beban atau dengan beban paling ringan.')}</li>
+                    <li>{t('Akhiri set saat kamu masih sanggup 2–3 repetisi lagi.')}</li>
                   </>
                 ) : (
-                  <li>Mulai dari durasi pendek, lalu tambah sedikit demi sedikit.</li>
+                  <li>{t('Mulai dari durasi pendek, lalu tambah sedikit demi sedikit.')}</li>
                 )}
-                <li>Minta trainer mengecek gerakanmu.</li>
+                <li>{t('Minta trainer mengecek gerakanmu.')}</li>
               </ul>
             </>
           )}
