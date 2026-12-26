@@ -632,20 +632,59 @@ section {
   animation: pudar 0.25s 8s forwards;
 }
 #pembuka.pergi {
-  animation: pudar 0.25s forwards;
+  animation: pudar 0.4s ease-in forwards;
 }
 #pembuka > svg {
-  width: 72px;
-  height: 72px;
+  width: 88px;
+  height: 88px;
   color: var(--pri);
+  animation: angkat 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards;
 }
 #pembuka b {
-  font: 700 44px/1 var(--hd);
+  font: 700 52px/1 var(--hd);
+  animation: naik 0.6s 0.3s ease-out backwards;
 }
-#pembuka .putar {
-  width: 30px;
-  height: 30px;
-  margin-top: 10px;
+#pembuka p {
+  color: var(--mut);
+  animation: naik 0.6s 0.5s ease-out backwards;
+}
+#pembuka .isi {
+  width: 148px;
+  height: 4px;
+  margin-top: 18px;
+  border-radius: 2px;
+  background: var(--up);
+  overflow: hidden;
+}
+#pembuka .isi::before {
+  content: '';
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--pri), var(--pri2));
+  transform-origin: left;
+  transform: scaleX(0.92);
+  animation: isi 1.9s cubic-bezier(0.3, 0.1, 0.3, 1);
+}
+#pembuka.pergi .isi::before {
+  transform: none;
+}
+@keyframes angkat {
+  from {
+    opacity: 0;
+    transform: translateY(44px) scale(0.86);
+  }
+}
+@keyframes naik {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes isi {
+  from {
+    transform: scaleX(0);
+  }
 }
 @keyframes pudar {
   to {
@@ -1310,7 +1349,10 @@ dialog textarea {
     transition: none !important;
   }
   [data-muat],
-  #garis::before {
+  #garis::before,
+  #pembuka > svg,
+  #pembuka b,
+  #pembuka p {
     animation: none;
   }
   #garis::before {

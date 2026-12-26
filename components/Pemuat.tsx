@@ -63,21 +63,29 @@ export function GarisMuat() {
   ) : null;
 }
 
+const LAMA_BUKA = 2000; // lama layar pembuka saat aplikasi baru dibuka, dalam milidetik
+/** Sisa waktu tampil. Memuat ulang di tengah pemakaian tidak perlu menunggu lagi. */
+function sisaBuka() {
+  try {
+    if (sessionStorage.getItem('angkat-dibuka')) return 0;
+    sessionStorage.setItem('angkat-dibuka', '1');
+  } catch {}
+  const terlihat = performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? performance.now();
+  return Math.max(0, LAMA_BUKA - (performance.now() - terlihat));
+}
 /** Layar pembuka. Ikut tercetak di HTML, jadi langsung terlihat sebelum aplikasinya siap. */
 export function Pembuka() {
   const [tahap, setTahap] = useState<'muat' | 'pergi' | 'selesai'>('muat');
   useEffect(() => {
-    let batal = false;
-    Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1500))]).then(() => {
-      if (!batal) setTahap('pergi');
-    });
-    return () => {
-      batal = true;
-    };
+    const tunggu = (ms: number) => new Promise(r => setTimeout(r, ms));
+    // Tidak dibatalkan saat efek diulang, karena sisaBuka() hanya menghitung penuh sekali.
+    Promise.all([tunggu(sisaBuka()), Promise.race([document.fonts?.ready, tunggu(1500)])]).then(() =>
+      setTahap(t => (t === 'muat' ? 'pergi' : t)),
+    );
   }, []);
   useEffect(() => {
     if (tahap !== 'pergi') return;
-    const t = setTimeout(() => setTahap('selesai'), 260);
+    const t = setTimeout(() => setTahap('selesai'), 420);
     return () => clearTimeout(t);
   }, [tahap]);
   if (tahap === 'selesai') return null;
@@ -85,7 +93,8 @@ export function Pembuka() {
     <div id="pembuka" className={tahap} role="status">
       <Ico n="latihan" />
       <b>Angkat</b>
-      <i className="putar" />
+      <p>Nggak bingung lagi di gym</p>
+      <i className="isi" />
       <span className="visually-hidden">Menyiapkan aplikasi</span>
     </div>
   );
