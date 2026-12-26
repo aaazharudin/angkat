@@ -60,11 +60,15 @@ Tidak termasuk: pembayaran, catatan makanan, chat, dan aplikasi Play Store atau 
 - Program bisa dibuat, diubah, diurutkan, dan dihapus. Penghapusan bisa diurungkan.
 - Beban dari latihan sebelumnya terisi otomatis.
 - Latihan yang berjalan tidak hilang saat halaman dimuat ulang.
-- Hanya set yang selesai yang masuk riwayat.
+- Hanya set yang selesai yang masuk riwayat, dan jumlahnya harus angka minimal 1.
+- HP berbunyi atau bergetar saat istirahat selesai. Timer tetap berjalan saat halaman dimuat ulang.
+- Gerakan bisa diganti di tengah latihan kalau alatnya dipakai. Set yang sudah selesai tidak hilang.
+- Member melihat perubahan beban tiap gerakan.
 
 ### Semua layar
 
 - Tidak ada geser ke samping di layar selebar 360 px.
+- Setiap kali member menunggu, ada tanda sedang dimuat: saat aplikasi dibuka, pindah halaman, serta memuat gambar dan model 3D. Kalau model gagal dimuat, ada tombol coba lagi.
 - Tombol minimal 44 px dan bisa dipakai dengan keyboard.
 - Animasi tidak berputar otomatis kalau HP memakai setelan kurangi gerakan.
 

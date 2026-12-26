@@ -2,12 +2,26 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { by } from '@/lib/katalog';
-import { angka, selesaiSesi, terakhir, ubah, useData, useSiap, type ItemSesi } from '@/lib/toko';
+import { ALAT } from '@/lib/data';
+import { by, gantiAlat } from '@/lib/katalog';
+import { layarNyala, siapkanBunyi } from '@/lib/tanda';
+import {
+  angka,
+  gantiGerakan,
+  rapikan,
+  selesaikanSet,
+  selesaiSesi,
+  terakhir,
+  ubah,
+  useData,
+  useSiap,
+  type ItemSesi,
+} from '@/lib/toko';
 import { tanya, toast } from '@/lib/ui';
 import { Ico } from './Ico';
-import Istirahat, { lewatiIstirahat, mulaiIstirahat } from './Istirahat';
+import Istirahat, { mulaiIstirahat } from './Istirahat';
 import Panggung from './Panggung';
+import { Memuat, mulaiMuat } from './Pemuat';
 
 function Langkah({
   id,
@@ -38,7 +52,7 @@ function Langkah({
           inputMode={min ? 'numeric' : 'decimal'}
           value={nilai}
           placeholder="0"
-          onChange={e => onUbah(e.target.value)}
+          onChange={e => onUbah(rapikan(e.target.value, !min))}
         />
       </div>
       <button type="button" aria-label={'Tambah ' + nama} onClick={() => geser(naik)}>
@@ -53,11 +67,16 @@ export default function SesiLatihan() {
     siap = useSiap(),
     router = useRouter(),
     [main, setMain] = useState(true),
+    [keluar, setKeluar] = useState(false),
     s = d.ses;
   useEffect(() => {
     scrollTo(0, 0);
   }, [s?.i]);
-  if (!siap) return null;
+  const berjalan = !!s;
+  useEffect(() => {
+    if (berjalan) return layarNyala();
+  }, [berjalan, s?.i, s?.akhir]);
+  if (!siap || keluar) return <Memuat />;
   const x = s?.items[s.i],
     e = x && by[x.id];
   if (!s || !x || !e)
@@ -89,14 +108,10 @@ export default function SesiLatihan() {
       d.ses!.i += n;
     });
   const tandai = () => {
-    if (!z.ok) mulaiIstirahat();
-    edit(x => {
-      const z = x.sets[k],
-        nx = x.sets[k + 1];
-      z.ok = !z.ok;
-      delete x.k;
-      if (z.ok && nx && !nx.ok && !nx.kg) nx.kg = z.kg;
-    });
+    siapkanBunyi();
+    if (!selesaikanSet(k)) return toast(`Isi jumlah ${satuan.toLowerCase()} dulu, minimal 1.`);
+    // Set terakhir dari seluruh latihan tidak perlu istirahat lagi.
+    if (s.items.flatMap(x => x.sets).filter(z => !z.ok).length > 1) mulaiIstirahat();
   };
   const pilih = (i: number) => {
     if (x.sets[i].ok) toast(`Set ${i + 1} dibuka lagi. Ubah, lalu selesaikan ulang.`);
@@ -105,11 +120,19 @@ export default function SesiLatihan() {
       x.k = i;
     });
   };
+  const lain = gantiAlat(e).filter(y => !s.items.some(x => x.id === y.id));
+  const ganti = () =>
+    tanya(
+      'Alatnya dipakai?',
+      'Pilih gerakan lain untuk otot yang sama. Programmu tidak berubah.',
+      lain.map(y => [`${y.name} (${ALAT[y.a]})`, () => gantiGerakan(y, e.u)]),
+    );
   const selesai = () => {
     const sisa = s.items.flatMap(x => x.sets).filter(z => !z.ok).length;
     const tutup = () => {
+      setKeluar(true); // jangan sempat menampilkan "Belum ada latihan" sebelum pindah halaman
+      mulaiMuat('/riwayat');
       router.push('/riwayat');
-      lewatiIstirahat();
       toast(
         selesaiSesi() ? 'Kerja bagus! Latihanmu tersimpan.' : 'Latihan ditutup. Belum ada set yang dicatat.',
       );
@@ -129,14 +152,15 @@ export default function SesiLatihan() {
         e={e}
         main={main}
         setMain={setMain}
+        label={<Istirahat />}
         atas={
           <button className="rd" type="button" aria-label="Akhiri latihan" onClick={selesai}>
             <Ico n="hapus" />
           </button>
         }
       />
-      <div className="side" style={{ gap: 18 }}>
-        <div style={{ display: 'grid', gap: 10 }}>
+      <div className="side">
+        <div className="info">
           <div className="dots" role="img" aria-label={`Gerakan ${s.i + 1} dari ${s.items.length}`}>
             {s.items.map((y, i) => (
               <i key={i} className={i === s.i ? 'on' : y.sets.every(z => z.ok) ? 'done' : ''} />
@@ -144,10 +168,16 @@ export default function SesiLatihan() {
           </div>
           <h1>{e.name}</h1>
           {last && <p className="mut">Terakhir {last}</p>}
-          <Link className="btn cek" href={'/latihan/' + e.id}>
-            <Ico n="cek" />
-            Lihat cara benar dan salah
-          </Link>
+          <div className="duatombol">
+            <Link className="btn" href={'/latihan/' + e.id}>
+              Cara benar & salah
+            </Link>
+            {!semua && lain.length > 0 && (
+              <button type="button" onClick={ganti}>
+                Ganti gerakan
+              </button>
+            )}
+          </div>
         </div>
         <div className="sets">
           {x.sets.map((z, i) => (
@@ -160,7 +190,7 @@ export default function SesiLatihan() {
             >
               <span>
                 Set {i + 1}
-                {z.ok ? ' selesai' : ''}
+                {z.ok && <span className="visually-hidden"> selesai</span>}
               </span>
               <b>
                 {angka(z.kg) ? z.kg + ' × ' : ''}
@@ -209,23 +239,24 @@ export default function SesiLatihan() {
             }
           />
         </div>
-        {semua ? (
-          akhir ? (
-            <button className="pri big wide" type="button" onClick={selesai}>
-              Selesai latihan
-            </button>
+        <div className="aksi">
+          {semua ? (
+            akhir ? (
+              <button className="pri big wide" type="button" onClick={selesai}>
+                Selesai latihan
+              </button>
+            ) : (
+              <button className="pri big wide" type="button" onClick={() => ke(1)}>
+                Gerakan berikutnya
+              </button>
+            )
           ) : (
-            <button className="pri big wide" type="button" onClick={() => ke(1)}>
-              Gerakan berikutnya
+            <button className="pri big wide" type="button" onClick={tandai}>
+              <Ico n="cek" />
+              Selesaikan set {k + 1}
             </button>
-          )
-        ) : (
-          <button className="pri big wide" type="button" onClick={tandai}>
-            <Ico n="cek" />
-            {z.ok ? 'Batalkan' : 'Selesaikan'} set {k + 1}
-          </button>
-        )}
-        <Istirahat />
+          )}
+        </div>
         <div className="row">
           {s.i > 0 && (
             <button style={{ flex: 1 }} type="button" onClick={() => ke(-1)}>

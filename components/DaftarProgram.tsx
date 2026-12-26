@@ -5,6 +5,7 @@ import { by } from '@/lib/katalog';
 import { programBaru, useData } from '@/lib/toko';
 import { Ico } from './Ico';
 import { Pic } from './Kartu';
+import { mulaiMuat } from './Pemuat';
 import { useMulai } from './useMulai';
 
 export default function DaftarProgram() {
@@ -18,7 +19,10 @@ export default function DaftarProgram() {
         <button
           className="pri"
           type="button"
-          onClick={() => router.push('/program/ubah?id=' + programBaru(null, []).id)}
+          onClick={() => {
+            mulaiMuat('/program/ubah');
+            router.push('/program/ubah?id=' + programBaru(null, []).id);
+          }}
         >
           <Ico n="tambah" />
           Buat

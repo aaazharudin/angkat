@@ -48,7 +48,9 @@ Kebanyakan panduan hanya menunjukkan cara yang benar. Angkat juga memperagakan *
 - **Cari dari 680 gerakan.** Saring menurut bagian tubuh atau alat, dari dumbel sampai berat badan sendiri.
 - **Langsung mulai.** Ada 6 program siap pakai, termasuk untuk pemula dan latihan di rumah. Kamu juga bisa membuat program sendiri.
 - **Catat set dan beban.** Beban dari latihan sebelumnya terisi otomatis, jadi kamu tidak perlu mengingatnya.
-- **Pantau progres mingguan.** Lihat riwayat latihan dan berapa minggu beruntun targetmu tercapai.
+- **Istirahat tanpa melihat jam.** HP berbunyi atau bergetar saat waktunya lanjut.
+- **Ganti gerakan saat alatnya dipakai.** Angkat menawarkan gerakan lain untuk otot yang sama.
+- **Pantau progresmu.** Lihat perubahan beban tiap gerakan, riwayat latihan, dan berapa minggu beruntun targetmu tercapai.
 - **Pasang di layar utama HP.** Gerakan yang pernah dibuka bisa dilihat lagi tanpa internet.
 
 **Datamu tetap milikmu.** Catatan latihan disimpan di browser HP-mu, tidak dikirim ke server.
@@ -111,7 +113,9 @@ components/          Bagian tampilan
 lib/data.ts          Teks tetap: bagian tubuh, alat, program siap pakai, panduan alat
 lib/perbaikan.ts     Cara memperbaiki tiap kesalahan gerakan
 lib/katalog.ts       Daftar dan pencarian 680 gerakan
+components/Pemuat.tsx Tanda sedang dimuat: layar pembuka, garis pindah halaman
 lib/toko.ts          Data member, disimpan di browser
+lib/tanda.ts         Bunyi, getar, dan layar tetap menyala
 lib/player/          Pemutar 3D
 data/                Katalog gerakan
 public/data/         Model dan animasi 3D (sekitar 60 MB)

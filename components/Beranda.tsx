@@ -2,8 +2,9 @@
 import Link from 'next/link';
 import { TARGET } from '@/lib/data';
 import { beruntun, minggu, tgl, ubah, useData, useSiap } from '@/lib/toko';
+import Foto from './Foto';
 import { Ico } from './Ico';
-import { Gambar } from './Kartu';
+import { Gambar } from './Gambar';
 import type { IsiPaket } from './Paket';
 import { useMulai } from './useMulai';
 
@@ -26,7 +27,7 @@ export function Hero({ pertama }: { pertama: IsiPaket }) {
         </span>
       </header>
       <div className="hero">
-        <img src="/gambar/h-utama.webp" alt="" fetchPriority="high" />
+        <Foto src="/gambar/h-utama.webp" utama />
         <div className="tx">
           <h1>{s ? 'Latihanmu belum selesai' : h ? 'Siap latihan lagi?' : 'Nggak bingung lagi di gym'}</h1>
           <p>

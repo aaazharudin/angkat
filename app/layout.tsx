@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import { Barlow, Barlow_Condensed } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { PengingatIstirahat } from '@/components/Istirahat';
 import Lapisan from '@/components/Lapisan';
 import Menu from '@/components/Menu';
+import { GarisMuat, Pembuka } from '@/components/Pemuat';
 import './globals.css';
 
 const isi = Barlow({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-body' });
@@ -22,9 +24,12 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="id" className={`${isi.variable} ${judul.variable}`}>
       <body>
+        <Pembuka />
+        <GarisMuat />
         <Menu />
         <main id="app">{children}</main>
         <Lapisan />
+        <PengingatIstirahat />
       </body>
     </html>
   );

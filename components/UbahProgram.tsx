@@ -6,6 +6,7 @@ import { by } from '@/lib/katalog';
 import { ubah, ubahBisaUrung, useData, useSiap, type Program } from '@/lib/toko';
 import { Ico } from './Ico';
 import { Pic } from './Kartu';
+import { Memuat, mulaiMuat } from './Pemuat';
 import { useMulai } from './useMulai';
 
 export default function UbahProgram() {
@@ -15,7 +16,7 @@ export default function UbahProgram() {
     router = useRouter(),
     mulai = useMulai(),
     p = prog.find(p => p.id === id);
-  if (!siap) return null;
+  if (!siap) return <Memuat />;
   if (!p)
     return (
       <div className="wait">
@@ -148,6 +149,7 @@ export default function UbahProgram() {
         <button
           type="button"
           onClick={() => {
+            mulaiMuat('/program');
             router.replace('/program');
             ubahBisaUrung('Program dihapus', d => {
               d.prog = d.prog.filter(x => x.id !== id);

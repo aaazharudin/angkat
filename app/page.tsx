@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Hero, Pekan, Ubin } from '@/components/Beranda';
+import Foto from '@/components/Foto';
 import { Ico } from '@/components/Ico';
 import Paket from '@/components/Paket';
 import { CONTOH, R } from '@/lib/data';
@@ -22,14 +23,14 @@ export default function Beranda() {
             <Link className="vs" key={id} href={`/latihan/${id}#salah`} prefetch={false}>
               <span className="duo">
                 <span>
-                  <img src={`/gambar/b-${id}.webp`} alt="" loading="lazy" />
+                  <Foto src={`/gambar/b-${id}.webp`} />
                   <em>
                     <Ico n="cek" />
                     Benar
                   </em>
                 </span>
                 <span className="s">
-                  <img src={`/gambar/s-${id}.webp`} alt="" loading="lazy" />
+                  <Foto src={`/gambar/s-${id}.webp`} />
                   <em>
                     <Ico n="hapus" />
                     Salah

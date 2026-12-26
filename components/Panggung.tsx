@@ -5,7 +5,7 @@ import alat from '@/data/alat.json';
 import type { Gerakan } from '@/lib/data';
 import { ubah, useData } from '@/lib/toko';
 import { Ico } from './Ico';
-import { Gambar } from './Kartu';
+import { Gambar } from './Gambar';
 
 /* Satu pemutar untuk seluruh aplikasi. Kanvasnya dipindah ke layar yang membutuhkan,
    dan three.js baru diunduh saat model pertama dibuka. */
@@ -49,7 +49,9 @@ export default function Panggung({
     wadah = useRef<HTMLDivElement>(null),
     geser = useRef<HTMLInputElement>(null);
   const [pl, setPl] = useState<ExercisePlayer | null>(null),
-    [pesan, setPesan] = useState('Menyiapkan model 3D…');
+    [pesan, setPesan] = useState('Menyiapkan model 3D…'),
+    [gagal, setGagal] = useState(false),
+    [coba, setCoba] = useState(0);
 
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) setMain(false);
@@ -61,6 +63,7 @@ export default function Panggung({
     kanvas.style.visibility = 'hidden';
     wadah.current!.append(kanvas);
     setPl(null);
+    setGagal(false);
     setPesan('Menyiapkan model 3D…');
     (async () => {
       try {
@@ -88,7 +91,8 @@ export default function Panggung({
       } catch (x) {
         if (!batal) {
           console.warn(x);
-          setPesan('Model 3D gagal dimuat. Cek koneksi, lalu buka lagi.');
+          setPesan('Model 3D belum bisa dimuat. Cek koneksimu.');
+          setGagal(true);
         }
       }
     })();
@@ -99,7 +103,7 @@ export default function Panggung({
       p?.request?.abort();
       kanvas.remove();
     };
-  }, [e, sex]);
+  }, [e, sex, coba]);
   useEffect(() => {
     if (main) pl?.play();
     else pl?.pause();
@@ -135,9 +139,15 @@ export default function Panggung({
         </button>
       </div>
       {label}
-      <p id="muat" role="status">
+      <div id="muat" role="status" hidden={!pesan}>
+        {!gagal && <i className="putar" />}
         {pesan}
-      </p>
+        {gagal && (
+          <button type="button" onClick={() => setCoba(coba + 1)}>
+            Coba lagi
+          </button>
+        )}
+      </div>
       <div className="ctl">
         <button
           className="rd"

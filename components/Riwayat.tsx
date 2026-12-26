@@ -16,6 +16,7 @@ import {
 } from '@/lib/toko';
 import { tanya, toast } from '@/lib/ui';
 import { Pic } from './Kartu';
+import ProgresGerakan from './ProgresGerakan';
 
 export default function Riwayat() {
   const d = useData(),
@@ -90,6 +91,7 @@ export default function Riwayat() {
               ))}
             </div>
           </section>
+          <ProgresGerakan />
           <section>
             <h2 className="sh">Semua latihan</h2>
             {h.map((x, i) => (
